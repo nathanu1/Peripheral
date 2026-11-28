@@ -4,8 +4,9 @@ A calm perception overlay for phone cameras. You point the camera at the world a
 screen stays clear until you ask. Then it shows the least it can: one label, anchored to
 the object you meant. Give it a list and it dims everything that isn't on it.
 
-**Status: milestone 0 (skeleton).** The monorepo, tooling and design tokens are in place.
-The camera, perception, Ask and Focus mode arrive in milestones 1 to 7.
+**Status: milestone 1 of 7.** The camera screen, PrivacyDot, floating controls, first-run
+intro, error states, Pause and settings are built. Perception, Ask and Focus mode arrive in
+milestones 2 to 7, so nothing is recognized yet.
 
 ## Run it
 
@@ -22,7 +23,7 @@ pnpm dev
 
 This starts the web app on `https://localhost:5173` and the API server on
 `http://localhost:8787`. The terminal also prints a **Network** URL such as
-`https://192.168.1.20:5173/`. Open that on a phone on the same Wi-Fi. The certificate is
+`https://192.168.1.20:5173/`, with a QR code for it. Scan that, or open the URL, on a phone on the same Wi-Fi. The certificate is
 self-signed, so the browser warns once; choose to continue. HTTPS is required because
 phones only expose the camera to secure pages.
 
@@ -37,6 +38,17 @@ Anthropic API key. The key stays on the server.
 | `pnpm lint`      | ESLint                                                            |
 | `pnpm typecheck` | `tsc` in every package (`strict: true`)                           |
 | `pnpm build`     | Production build of the PWA                                       |
+
+## What you can try now
+
+- **First run**: three short cards, then the camera permission step. Skippable.
+- **Idle**: after 4 seconds without a touch the controls fade and only the green dot is left.
+  Tap anywhere to bring them back. Keyboard focus also brings them back and keeps them there.
+- **Pause**: tap the green dot. The camera is released (the phone's own camera indicator goes
+  off) and the dot becomes a shutter glyph. Tap it, or Resume, to continue.
+- **Error states**: add `?error=noCamera`, `denied`, `busy`, `tooDark`, `modelFailed` or
+  `offline` to the URL to see each one without having to cause it.
+- **Settings**: every control is wired to stored preferences. Most take effect in later milestones.
 
 ## Layout
 
@@ -81,10 +93,11 @@ later. ESLint enforces one part of this: nothing in `overlay/` may import from `
 Measured on real runs only. Detector and device numbers will be filled in from `/bench`
 in milestone 2.
 
-| Metric              | Target         | Measured (M0)                             |
-| ------------------- | -------------- | ----------------------------------------- |
-| Initial JS, gzipped | under 250 KB   | 115 KB (entry 70 KB + camera route 45 KB) |
-| Label text on plate | at least 4.5:1 | 12.1:1 over a white frame                 |
+| Metric              | Target            | Measured                                                    |
+| ------------------- | ----------------- | ----------------------------------------------------------- |
+| Initial JS, gzipped | under 250 KB      | 152 KB at M1 (entry 70 KB, camera route 79 KB, shared 3 KB) |
+| Idle app pixels     | 0 besides the dot | 0 (e2e pixel count, camera picture hidden)                  |
+| Label text on plate | at least 4.5:1    | 12.1:1 over a white frame                                   |
 
 ## Licenses
 

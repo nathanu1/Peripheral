@@ -42,3 +42,10 @@ export const reduced = {
 export const IDLE_DISMISS_MS = 8000;
 /** A better label position must hold this long before the label moves (policy rule 3). */
 export const HYSTERESIS_MS = 500;
+/** Floating controls fade away after this long with no interaction, so idle shows only the dot. */
+export const CONTROLS_IDLE_MS = 4000;
+
+/** Opacity-only fade for floating controls. Glass never scales or blurs in. */
+export const fade = {
+  transition: { duration: 0.2, ease: 'easeOut' } satisfies Transition,
+} as const;

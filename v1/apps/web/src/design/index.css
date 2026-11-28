@@ -21,3 +21,15 @@ body {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
+
+/* Reduced motion: CSS transitions become short cross-fades. Motion and GSAP read the same preference. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: var(--duration-crossfade) !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -18,6 +18,7 @@
   --color-cloud: #bf5af2; /* a crop is being sent */
   --color-dot: #30d158; /* camera on */
   --color-scrim: #000000;
+  --color-fill: rgb(120 120 128 / 0.36); /* selected segment, switch track */
 
   /* Type. rem throughout so the user's font size is respected (tested at 200%). */
   --font-sans: system-ui, -apple-system, 'SF Pro Text', 'Inter', sans-serif;

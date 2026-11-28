@@ -1,10 +1,32 @@
 import tailwindcss from '@tailwindcss/vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import qrcode from 'qrcode-terminal';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const serverPort = Number(process.env.PORT ?? 8787);
+
+/** Prints a QR code for the LAN URL so a phone can open the dev server without typing. */
+function lanQr(): Plugin {
+  return {
+    name: 'peripheral:lan-qr',
+    apply: 'serve',
+    configureServer(server) {
+      const printUrls = server.printUrls.bind(server);
+      server.printUrls = () => {
+        printUrls();
+        const url = server.resolvedUrls?.network[0];
+        if (!url || process.env.CI) return;
+        qrcode.generate(url, { small: true }, (code) => {
+          server.config.logger.info(
+            `\n  Scan to open on your phone (same Wi-Fi):\n\n${code.replace(/^/gm, '  ')}`,
+          );
+        });
+      };
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
@@ -12,6 +34,7 @@ export default defineConfig({
     tailwindcss(),
     // Phones only expose the camera on a secure origin, so dev is HTTPS with a self-signed cert.
     basicSsl(),
+    lanQr(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],

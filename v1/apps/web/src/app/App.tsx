@@ -6,11 +6,6 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener('popstate', onChange);
 }
 
-export function navigate(path: string) {
-  window.history.pushState(null, '', path);
-  window.dispatchEvent(new PopStateEvent('popstate'));
-}
-
 export function App() {
   const pathname = useSyncExternalStore(subscribe, () => window.location.pathname);
   const route = matchRoute(pathname);
