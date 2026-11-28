@@ -6,15 +6,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    // legacy/ is the frozen single-file prototype; it has its own test suite.
-    ignores: [
-      '**/dist/**',
-      '**/dev-dist/**',
-      'legacy/**',
-      '.github/peripheral/**',
-      '**/playwright-report/**',
-      '**/test-results/**',
-    ],
+    ignores: ['**/dist/**', '**/dev-dist/**', '**/playwright-report/**', '**/test-results/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

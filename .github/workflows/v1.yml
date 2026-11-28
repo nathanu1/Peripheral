@@ -1,15 +1,21 @@
-name: CI
+name: v1
 
 on:
   push:
     branches: [main]
+    paths: ['v1/**', '.github/workflows/v1.yml']
   pull_request:
+    paths: ['v1/**', '.github/workflows/v1.yml']
+
+defaults:
+  run:
+    working-directory: v1
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: v1-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -19,10 +25,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: v1/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+          cache-dependency-path: v1/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm format:check
@@ -36,10 +45,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: v1/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+          cache-dependency-path: v1/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @peripheral/e2e exec playwright install --with-deps chromium
       - run: pnpm e2e
@@ -47,5 +59,5 @@ jobs:
         if: failure()
         with:
           name: playwright-report
-          path: e2e/playwright-report
+          path: v1/e2e/playwright-report
           retention-days: 7
