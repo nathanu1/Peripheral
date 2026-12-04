@@ -30,6 +30,11 @@ export function displayName(label: string): string {
     : name.slice(0, name.lastIndexOf(' ', MAX_LABEL_CHARS));
 }
 
+/** The name a saved thing starts with: the plain class name, capitalized ("Cell phone" → "Phone"). */
+export function thingName(label: string): string {
+  return sentenceCase(displayName(label));
+}
+
 export interface LabelText {
   text: string;
   unsure: boolean;

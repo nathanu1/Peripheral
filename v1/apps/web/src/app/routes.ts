@@ -1,6 +1,6 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 
-export type RoutePath = '/' | '/bench' | '/about' | '/settings';
+export type RoutePath = '/' | '/bench' | '/about' | '/settings' | '/moments';
 
 /** Each route is its own chunk so the camera screen stays inside the initial-JS budget. */
 export const routes: Record<RoutePath, LazyExoticComponent<ComponentType>> = {
@@ -8,6 +8,7 @@ export const routes: Record<RoutePath, LazyExoticComponent<ComponentType>> = {
   '/bench': lazy(() => import('./BenchRoute')),
   '/about': lazy(() => import('./AboutRoute')),
   '/settings': lazy(() => import('./SettingsRoute')),
+  '/moments': lazy(() => import('./MomentsRoute')),
 };
 
 export function matchRoute(pathname: string): RoutePath | null {

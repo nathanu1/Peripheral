@@ -21,6 +21,8 @@ export interface Settings {
   goals: string[];
   /** Shows every detection and live timings, for testing. */
   diagnostics: boolean;
+  /** Where the user says they are ("Kitchen"). Typed by them; never from location services. */
+  place: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -36,6 +38,7 @@ export const DEFAULT_SETTINGS: Settings = {
   glassesPreview: false,
   goals: [],
   diagnostics: false,
+  place: '',
 };
 
 interface SettingsStore extends Settings {
@@ -43,7 +46,8 @@ interface SettingsStore extends Settings {
 }
 
 /**
- * Preferences only. Frames, crops and embeddings are never stored (brief, section 4).
+ * Preferences only. No frame, crop or embedding is stored here. The one thing the app does
+ * store from the camera is a Moment the user chose to remember (see store/moments.ts).
  */
 export const useSettings = create<SettingsStore>()(
   persist((set) => ({ ...DEFAULT_SETTINGS, set: (patch) => set(patch) }), {
