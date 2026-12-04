@@ -14,7 +14,8 @@
     "e2e": "pnpm --filter @peripheral/e2e e2e",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "models": "node scripts/models.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

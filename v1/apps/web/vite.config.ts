@@ -37,6 +37,17 @@ export default defineConfig({
     lanQr(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        // The inference runtime is large; fetch it on first use instead of at install.
+        globIgnores: ['**/*.wasm', '**/models/**'],
+        runtimeCaching: [
+          {
+            urlPattern: /\.wasm$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'peripheral-runtime', expiration: { maxEntries: 4 } },
+          },
+        ],
+      },
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Peripheral',
@@ -50,6 +61,7 @@ export default defineConfig({
       },
     }),
   ],
+  worker: { format: 'es' },
   server: {
     host: true, // listen on the LAN so a phone can reach it
     port: 5173,

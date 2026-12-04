@@ -12,7 +12,9 @@ export function useAwake(): boolean {
   useEffect(() => {
     let timer = 0;
     const sleep = () => {
-      const focused = document.activeElement?.closest('[data-controls]');
+      // Only keyboard focus counts. A control that was merely tapped must not hold them open.
+      const active = document.activeElement;
+      const focused = active?.matches(':focus-visible') && active.closest('[data-controls]');
       if (focused) timer = window.setTimeout(sleep, CONTROLS_IDLE_MS);
       else setAwake(false);
     };

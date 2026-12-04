@@ -8,3 +8,5 @@ playwright-report/
 test-results/
 bench-report.json
 *.tsbuildinfo
+apps/web/public/models/
+.cache/

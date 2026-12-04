@@ -1,4 +1,5 @@
 import { Suspense, useSyncExternalStore } from 'react';
+import { currentPath, toHref } from './paths';
 import { matchRoute, routes } from './routes';
 
 function subscribe(onChange: () => void) {
@@ -7,14 +8,14 @@ function subscribe(onChange: () => void) {
 }
 
 export function App() {
-  const pathname = useSyncExternalStore(subscribe, () => window.location.pathname);
+  const pathname = useSyncExternalStore(subscribe, currentPath);
   const route = matchRoute(pathname);
   if (!route) {
     return (
       <main className="grid h-full place-items-center p-6 text-center">
         <p className="text-card">
           That page doesn’t exist.{' '}
-          <a className="underline" href="/">
+          <a className="underline" href={toHref('/')}>
             Back to the camera.
           </a>
         </p>
