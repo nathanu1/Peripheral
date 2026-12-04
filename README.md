@@ -1,12 +1,38 @@
 # Peripheral
 
+A calm perception overlay for cameras, aimed at smart glasses. You look at the world and the view stays clear until you ask. Then it shows the least it can: one label, anchored to the object you meant.
+
+Everything is recognized on the device. No camera frame is uploaded, recorded or stored, and people are never identified or labelled.
+
+## Try it
+
+**https://nathanu1.github.io/Peripheral/**
+
+Open it on a phone (rear camera) or a laptop (webcam) and allow the camera. The first visit downloads the recognition model, about 10 MB, and keeps it on the device.
+
+- **Glance**: press and hold on an object, or tap it. One label appears beside it with a thin leader line and follows it as it moves. Tap elsewhere, swipe down, or wait 8 seconds and it goes.
+- **Focus**: tap Focus, type or say a short list ("bottle, cup, keys"), then Start. The picture dims except for what is on the list; matches get an outline and up to three get a label.
+- **Pause**: tap the green dot. The camera is released.
+- **Diagnostics**: press and hold the green dot to see detector boxes and timings.
+
+It recognizes 80 everyday object classes (bottle, cup, laptop, chair, cat and so on). It has been tested in desktop Chromium with a fake camera; real-phone behaviour and speed are not yet measured.
+
+## What is in this repository
+
+| Part | Where | What it is |
+| --- | --- | --- |
+| Phone app (v1) | [`v1/`](v1/README.md) | The app at the link above: a Vite + React PWA with on-device detection, tracking, Glance labels and Focus dimming. Published to GitHub Pages on every merge to `main`. Start with [`v1/README.md`](v1/README.md) for how to run, test and measure it. |
+| Glasses prototype | `index.html`, `tests/` | The earlier single-file research prototype: display geometry, gaze and dwell, a camera companion and a glasses preview. Documented in the rest of this page. |
+
+The two builds are independent. The phone app's default detector (YOLO26n) is AGPL-3.0 while this repository's code is MIT; see the Licenses section of [`v1/README.md`](v1/README.md) before shipping it in a product.
+
+# Glasses prototype
+
 An on-device visual-assistance prototype for smart glasses, with a live camera companion for exploring perception. Mirror view shows you and your surroundings; recognized objects stay quiet until you ask about them. World view uses the rear camera where available. The separate glasses preview keeps its optical assistance layers empty at rest.
 
 Information in the glasses system belongs to the object it describes and appears only when a deliberate action or real-world event warrants it. Camera-companion labels are screen-based inspection tools, not implemented optical glasses reveals or metric world anchors.
 
-The phone web app (v1) is a separate build in [`v1/`](v1/README.md).
-
-## Run
+## Run the prototype
 
 No installation or build is required. For camera use, serve the folder on localhost:
 

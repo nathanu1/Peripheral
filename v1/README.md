@@ -18,8 +18,9 @@ The app is published from `main` to GitHub Pages:
 Open it on a phone (rear camera) or a laptop (webcam) and allow the camera. The first visit
 downloads the recognition model, about 10 MB, checks it, and keeps it on the device.
 
-One-time setup for the repository owner: Settings → Pages → Source: **GitHub Actions**. After
-that every merge to `main` that touches `v1/` redeploys (`.github/workflows/pages.yml`).
+Every merge to `main` that touches `v1/` redeploys it (`.github/workflows/pages.yml`; the
+repository's Pages source is set to GitHub Actions). Opening a deep link such as `/settings`
+directly is served through the 404 fallback page, which is the app itself.
 
 ## Run it
 
