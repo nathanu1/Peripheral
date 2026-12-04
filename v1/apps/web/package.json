@@ -12,11 +12,14 @@
   },
   "dependencies": {
     "@peripheral/shared": "workspace:*",
+    "comlink": "^4.4.2",
     "gsap": "^3.15.1",
     "lucide-react": "^1.83.0",
     "motion": "^14.11.1",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "xstate": "^5.33.4",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

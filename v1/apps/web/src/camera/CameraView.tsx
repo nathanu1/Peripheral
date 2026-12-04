@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useCamera } from '../store/camera';
+import { startPump } from './pump';
 
 /** Full-bleed live picture. The compositor draws it; we never repaint frames on the main thread. */
 export function CameraView() {
@@ -11,7 +12,10 @@ export function CameraView() {
     if (!video) return;
     video.srcObject = stream;
     if (stream) void video.play().catch(() => undefined); // autoplay can be refused; the next tap plays
+    // Frames flow to the perception worker only while this picture is on screen.
+    const stopPump = stream ? startPump(video) : undefined;
     return () => {
+      stopPump?.();
       video.srcObject = null;
     };
   }, [stream]);
