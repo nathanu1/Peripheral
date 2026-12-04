@@ -17,6 +17,10 @@ export interface Settings {
   matchThreshold: number;
   detector: DetectorChoice;
   glassesPreview: boolean;
+  /** The Focus list: up to eight things to find. Words only; never images. */
+  goals: string[];
+  /** Shows every detection and live timings, for testing. */
+  diagnostics: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -30,6 +34,8 @@ export const DEFAULT_SETTINGS: Settings = {
   matchThreshold: 0.25,
   detector: 'yolo26n',
   glassesPreview: false,
+  goals: [],
+  diagnostics: false,
 };
 
 interface SettingsStore extends Settings {

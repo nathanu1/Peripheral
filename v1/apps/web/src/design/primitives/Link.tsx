@@ -1,5 +1,6 @@
 import type { AnchorHTMLAttributes, MouseEvent } from 'react';
 import { navigate } from '../../app/navigate';
+import { toHref } from '../../app/paths';
 
 /** An in-app link: a real anchor that navigates without reloading the page. */
 export function Link({
@@ -20,5 +21,5 @@ export function Link({
     event.preventDefault();
     navigate(href);
   };
-  return <a href={href} onClick={handle} {...rest} />;
+  return <a href={toHref(href)} onClick={handle} {...rest} />;
 }

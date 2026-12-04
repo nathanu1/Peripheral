@@ -4,9 +4,22 @@ A calm perception overlay for phone cameras. You point the camera at the world a
 screen stays clear until you ask. Then it shows the least it can: one label, anchored to
 the object you meant. Give it a list and it dims everything that isn't on it.
 
-**Status: milestone 1 of 7.** The camera screen, PrivacyDot, floating controls, first-run
-intro, error states, Pause and settings are built. Perception, Ask and Focus mode arrive in
-milestones 2 to 7, so nothing is recognized yet.
+**Status: Glance and Focus work on a live camera.** The app recognizes everyday objects on
+the device, names one when you press and hold it, and in Focus mode dims everything that is
+not on your list. Ask (a question to Claude about one object), open-vocabulary matching, the
+benchmark page and the glasses preview are not built yet.
+
+## Try it in a browser
+
+The app is published from `main` to GitHub Pages:
+
+**https://nathanu1.github.io/Peripheral/**
+
+Open it on a phone (rear camera) or a laptop (webcam) and allow the camera. The first visit
+downloads the recognition model, about 10 MB, checks it, and keeps it on the device.
+
+One-time setup for the repository owner: Settings → Pages → Source: **GitHub Actions**. After
+that every merge to `main` that touches `v1/` redeploys (`.github/workflows/pages.yml`).
 
 ## Run it
 
@@ -38,17 +51,34 @@ Anthropic API key. The key stays on the server.
 | `pnpm lint`      | ESLint                                                            |
 | `pnpm typecheck` | `tsc` in every package (`strict: true`)                           |
 | `pnpm build`     | Production build of the PWA                                       |
+| `pnpm models`    | Download the pinned detector weights (hash-checked) for local use |
 
 ## What you can try now
 
-- **First run**: three short cards, then the camera permission step. Skippable.
+- **Glance**: point the camera at something and press and hold on it (a tap works too). A ring
+  shows the press was felt, then one label appears beside the object with a thin leader line,
+  and follows it as it moves. Ask about something else and the label moves there; there is
+  never more than one. Tap elsewhere, swipe down, or wait 8 seconds and it goes.
+- **Focus**: tap Focus, type or say a short list ("bottle, cup, keys"), then Start. The picture
+  dims except for what is on the list; matches get an outline and up to three get a label.
+  People are never dimmed and never labelled.
 - **Idle**: after 4 seconds without a touch the controls fade and only the green dot is left.
-  Tap anywhere to bring them back. Keyboard focus also brings them back and keeps them there.
-- **Pause**: tap the green dot. The camera is released (the phone's own camera indicator goes
-  off) and the dot becomes a shutter glyph. Tap it, or Resume, to continue.
+- **Pause**: tap the green dot. The camera is released and no frame reaches the model.
+- **Diagnostics**: press and hold the green dot (or Settings → Testing) to see detector boxes,
+  timings and frame rates over the picture.
 - **Error states**: add `?error=noCamera`, `denied`, `busy`, `tooDark`, `modelFailed` or
   `offline` to the URL to see each one without having to cause it.
-- **Settings**: every control is wired to stored preferences. Most take effect in later milestones.
+- **Detector**: Settings switches between the two models. `?backend=wasm` or `?backend=webgpu`
+  forces a backend.
+
+### Limits to know about
+
+- It knows the 80 everyday object classes the detectors were trained on (bottle, cup, laptop,
+  chair, cat…). A Focus item outside those is kept on the list, marked `~`, and the sheet says
+  it cannot be recognized yet.
+- Ask needs the API server, so it is not available on the Pages site.
+- Not yet tried on a real phone, and the WebGPU path has not run anywhere: this sandbox has no
+  GPU. Timings below are from software rendering in headless Chromium.
 
 ## Layout
 
@@ -56,7 +86,13 @@ Anthropic API key. The key stays on the server.
 apps/web/          Vite + React 19 PWA
   src/app/         routes: / (camera), /bench, /about, /settings
   src/design/      tokens.css (Tailwind v4 @theme), motion.ts (spring presets)
-  src/{camera,perception,tracking,policy,overlay,voice,store,bench}/   filled in by M1 to M7
+  src/camera/      getUserMedia, error mapping, the frame pump
+  src/perception/  detectors behind one interface, run in a Web Worker
+  src/tracking/    IoU tracker and 1€ filter: stable ids, steady boxes
+  src/policy/      the reveal state machine and Focus matching
+  src/overlay/     labels, leader lines, outlines, the dim shader
+  src/voice/       spoken list entry, tick sounds
+scripts/           models.mjs: fetch pinned weights
 apps/server/       Hono: POST /api/ask (validated stub until M4)
 packages/shared/   zod schemas and types shared by web and server
 e2e/               Playwright tests and fixtures
@@ -90,18 +126,29 @@ later. ESLint enforces one part of this: nothing in `overlay/` may import from `
 
 ## Numbers
 
-Measured on real runs only. Detector and device numbers will be filled in from `/bench`
-in milestone 2.
+Measured in headless Chromium on a cloud machine with no GPU (single-thread WASM, software
+rendering). Treat them as a floor; phone numbers are still to be measured.
 
-| Metric              | Target            | Measured                                                    |
-| ------------------- | ----------------- | ----------------------------------------------------------- |
-| Initial JS, gzipped | under 250 KB      | 152 KB at M1 (entry 70 KB, camera route 79 KB, shared 3 KB) |
-| Idle app pixels     | 0 besides the dot | 0 (e2e pixel count, camera picture hidden)                  |
-| Label text on plate | at least 4.5:1    | 12.1:1 over a white frame                                   |
+| Metric              | Target            | Measured                                                 |
+| ------------------- | ----------------- | -------------------------------------------------------- |
+| Idle app pixels     | 0 besides the dot | 0 (e2e pixel count, camera picture hidden)               |
+| Label text on plate | at least 4.5:1    | 12.1:1 over a white frame                                |
+| Detector inference  |                   | YOLO26n about 230 ms per frame; D-FINE nano about 350 ms |
+| Detection rate      |                   | about 4 Hz (YOLO26n)                                     |
+| Overlay frame rate  | 60 fps            | 60 fps, independent of the detector                      |
+| Initial JS, gzipped | under 250 KB      | about 180 KB; the inference runtime loads in the worker  |
+
+**Detectors.** Both take a 640 px frame and return up to 300 boxes, so they share one decoder.
+On the test scenes YOLO26n gave clean, confident boxes (0.9+); D-FINE nano gave weaker scores
+(0.3 to 0.6) and duplicate boxes. YOLO26n is the default; D-FINE nano is selectable.
 
 ## Licenses
 
-The code in this repository is MIT licensed. Milestone 2 benchmarks two detectors: YOLO26n,
-which is AGPL-3.0, and an Apache-2.0 alternative. If YOLO26 ships as the default, this
-repository must stay open source under terms compatible with AGPL-3.0; that choice will be
-made and recorded here once the numbers are in.
+The code in this repository is MIT licensed. The default detector, YOLO26n, is AGPL-3.0; the
+alternative, D-FINE nano, is Apache-2.0. Neither model's weights are committed. The Pages
+build hosts only the Apache-2.0 weights; YOLO26n is fetched by the browser from its pinned
+upstream URL and hash-checked. **Open decision for the owner:** shipping YOLO26n as the
+default in a product means meeting AGPL-3.0's terms (or buying a licence from Ultralytics).
+If that is not wanted, switch the default to D-FINE nano in `store/settings.ts`.
+
+The test camera fixture uses three CC BY 2.0 photographs; see `e2e/fixtures/README.md`.

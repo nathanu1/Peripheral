@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { cameraIsPlaying, litPixels, skipIntro } from './helpers';
+import { cameraIsPlaying, litPixels, sees, skipIntro } from './helpers';
 
 test.describe('first run', () => {
   test('three cards, then the permission step, then the live camera', async ({ page }) => {
@@ -39,7 +39,9 @@ test.describe('camera', () => {
   test('idle shows zero app pixels except the PrivacyDot', async ({ page }) => {
     await page.goto('/');
     await cameraIsPlaying(page);
-    // Wait for the floating controls to fade out.
+    // Recognition gets ready (its notice goes away), then the floating controls fade out.
+    await sees(page, ['cat']);
+    await expect(page.getByTestId('status-pill')).toHaveCount(0);
     await expect(page.locator('[data-controls]')).toHaveCSS('opacity', '0', { timeout: 8000 });
     // Hide the camera picture itself, so anything still lit is an app pixel.
     await page.addStyleTag({ content: 'video { visibility: hidden !important; }' });
@@ -62,11 +64,14 @@ test.describe('camera', () => {
     const glance = page.getByRole('radio', { name: 'Glance' });
     const focus = page.getByRole('radio', { name: 'Focus' });
     await expect(glance).toBeChecked();
+    // Focus needs a list first: choosing it opens the list sheet and leaves Glance on.
     await focus.click();
-    await expect(focus).toBeChecked();
-    await focus.press('ArrowLeft');
+    await expect(page.getByTestId('focus-sheet')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('focus-sheet')).toHaveCount(0);
+    await page.mouse.click(8, 300);
+    await expect(controls).toHaveCSS('opacity', '1');
     await expect(glance).toBeChecked();
-    await expect(glance).toBeFocused();
 
     for (const control of [glance, focus, page.getByRole('link', { name: 'Settings' })]) {
       const box = (await control.boundingBox())!;

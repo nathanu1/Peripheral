@@ -54,6 +54,7 @@ jobs:
           cache-dependency-path: v1/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @peripheral/e2e exec playwright install --with-deps chromium
+      - run: pnpm models
       - run: pnpm e2e
       - uses: actions/upload-artifact@v4
         if: failure()

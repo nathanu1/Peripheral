@@ -148,7 +148,7 @@ export default function SettingsRoute() {
           label="Detector"
           value={s.detector}
           options={[
-            { value: 'yolo26n', label: 'YOLO26n' },
+            { value: 'yolo26n', label: 'YOLO26n (recommended)' },
             { value: 'dfine-n', label: 'D-FINE nano' },
           ]}
           onChange={(detector) => s.set({ detector })}
@@ -164,9 +164,19 @@ export default function SettingsRoute() {
         />
       </Section>
 
+      <Section title="Testing">
+        <ToggleRow
+          label="Diagnostics"
+          note="Shows every detection and live timings. You can also long-press the green dot."
+          checked={s.diagnostics}
+          onChange={(diagnostics) => s.set({ diagnostics })}
+        />
+      </Section>
+
       <Section title="Privacy">
         <div className="text-card space-y-2 px-4 py-3">
           <p>Everything is recognized on this device. Nothing is recorded or stored.</p>
+          <p>The recognition model is downloaded once, checked, and then kept on this device.</p>
           <p>
             One thing can leave the device: when you tap a label to ask about it, a small crop of
             that object is sent to get an answer. A Cloud badge shows whenever that happens.

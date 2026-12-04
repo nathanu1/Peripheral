@@ -104,5 +104,10 @@ Read `v1/README.md` first. Run `pnpm` commands from `v1/`.
 - TypeScript is pinned to 6.0.x (typescript-eslint does not support 7 yet);
   `@playwright/test` is pinned to 1.63.0, whose Chromium is pre-installed in
   cloud sessions.
+- `pnpm models` fetches the pinned detector weights into `apps/web/public/models`
+  (ignored); the e2e suite needs them. The fake camera is `e2e/fixtures/shelf.mjpeg`.
+  Tests reach app state through `window.__peripheral` (dev builds only).
+- `.github/workflows/pages.yml` publishes `apps/web` to GitHub Pages under a
+  sub-path: build links with `toHref` from `src/app/paths.ts`, never a bare `/`.
 - Hard rule: nothing identifies or labels people or faces. No frame leaves the
   device except the one crop in an explicit Ask.

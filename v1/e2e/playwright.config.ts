@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 
-const fixture = fileURLToPath(new URL('./fixtures/shelf.y4m', import.meta.url));
+const fixture = fileURLToPath(new URL('./fixtures/shelf.mjpeg', import.meta.url));
 const baseURL = 'https://localhost:5173';
 
 export default defineConfig({
@@ -10,6 +10,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Each page runs the detector on the CPU; more pages than cores makes every test slow.
+  workers: process.env.CI ? 2 : undefined,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL,
@@ -25,7 +27,7 @@ export default defineConfig({
           args: [
             '--use-fake-ui-for-media-stream',
             '--use-fake-device-for-media-stream',
-            // Until the shelf fixture exists (M2), Chromium's built-in test pattern is the camera.
+            // Without the fixture, Chromium's built-in test pattern is the camera.
             ...(existsSync(fixture) ? [`--use-file-for-fake-video-capture=${fixture}`] : []),
           ],
         },
