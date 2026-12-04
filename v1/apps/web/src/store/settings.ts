@@ -1,0 +1,48 @@
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+export type Verbosity = 'short' | 'detailed';
+export type DetectorChoice = 'yolo26n' | 'dfine-n';
+export type Mode = 'glance' | 'focus';
+
+export interface Settings {
+  mode: Mode;
+  /** The first-run intro has been finished or skipped. */
+  introSeen: boolean;
+  voiceMode: boolean;
+  verbosity: Verbosity;
+  sounds: boolean;
+  haptics: boolean;
+  /** Cosine-similarity threshold for Focus matches. */
+  matchThreshold: number;
+  detector: DetectorChoice;
+  glassesPreview: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  mode: 'glance',
+  introSeen: false,
+  voiceMode: false,
+  verbosity: 'short',
+  // Sound and haptics are off by default (brief, section 6).
+  sounds: false,
+  haptics: false,
+  matchThreshold: 0.25,
+  detector: 'yolo26n',
+  glassesPreview: false,
+};
+
+interface SettingsStore extends Settings {
+  set: (patch: Partial<Settings>) => void;
+}
+
+/**
+ * Preferences only. Frames, crops and embeddings are never stored (brief, section 4).
+ */
+export const useSettings = create<SettingsStore>()(
+  persist((set) => ({ ...DEFAULT_SETTINGS, set: (patch) => set(patch) }), {
+    name: 'peripheral.settings',
+    version: 1,
+    storage: createJSONStorage(() => localStorage),
+  }),
+);
