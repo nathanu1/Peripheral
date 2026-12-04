@@ -4,6 +4,9 @@ import { CameraView } from '../camera/CameraView';
 import { handleVisibility, pauseCamera, startCamera, stopCamera } from '../camera/controller';
 import { ERROR_COPY, isErrorKind } from '../camera/errors';
 import { IDLE_DISMISS_MS } from '../design/motion';
+import { Hud } from '../hud/Hud';
+import { RememberChip } from '../moments/RememberChip';
+import { SeekBanner } from '../moments/SeekBanner';
 import { Diagnostics } from '../overlay/Diagnostics';
 import { ErrorNotice } from '../overlay/ErrorNotice';
 import { Overlay } from '../overlay/Overlay';
@@ -17,7 +20,8 @@ import { bench } from '../store/bench';
 import { useCamera } from '../store/camera';
 import { useTracks } from '../store/tracks';
 import { useRecognition } from '../store/recognition';
-import { policy } from '../store/policy';
+import { loadMoments, useMoments } from '../store/moments';
+import { interactionOf, policy, usePolicy } from '../store/policy';
 import { useSettings, type Mode } from '../store/settings';
 import { useUi } from '../store/ui';
 import { Controls } from './controls/Controls';
@@ -32,6 +36,8 @@ if (import.meta.env.DEV) {
     rects: () => Object.fromEntries(scene.rects),
     dim: () => ({ ...scene.dim }),
     state: () => policy.getSnapshot().value,
+    moments: () =>
+      useMoments.getState().moments.map(({ image, ...rest }) => ({ ...rest, hasImage: !!image })),
     bench,
   };
 }
@@ -68,6 +74,20 @@ export default function CameraRoute() {
   const phase = useRecognition((s) => s.phase);
   const sheetOpen = useUi((s) => s.sheetOpen);
   const awake = useAwake();
+  const glasses = useSettings((s) => s.glassesPreview);
+  const seeking = useMoments((s) => s.seeking);
+  // In phone view, a Glance label that is up can be saved as a Moment.
+  const shownId = usePolicy((s) =>
+    ['focused', 'lowConfidence'].includes(interactionOf(s)) ? s.context.trackId : null,
+  );
+
+  useEffect(() => {
+    void loadMoments();
+  }, []);
+  // Switching to glasses view puts away anything the phone view was showing.
+  useEffect(() => {
+    if (glasses) policy.send({ type: 'TAP_OUTSIDE' });
+  }, [glasses]);
 
   useEffect(() => {
     if (!introSeen) return;
@@ -135,7 +155,14 @@ export default function CameraRoute() {
       ) : (
         <>
           {status === 'live' && <CameraView />}
-          {status === 'live' && <Overlay classes={COCO_LABELS} />}
+          {status === 'live' && <Overlay classes={COCO_LABELS} inert={glasses} />}
+          {status === 'live' && glasses && <Hud enabled={!sheetOpen} />}
+          {status === 'live' && !glasses && seeking && <SeekBanner moment={seeking} />}
+          <AnimatePresence>
+            {status === 'live' && !glasses && shownId !== null && (
+              <RememberChip key={shownId} trackId={shownId} />
+            )}
+          </AnimatePresence>
           <PrivacyDot
             onToggle={() => (status === 'paused' ? void startCamera() : pauseCamera())}
             onLongPress={() => set({ diagnostics: !diagnostics })}
@@ -149,7 +176,12 @@ export default function CameraRoute() {
             )}
             {status === 'live' && notice && <ErrorNotice key={notice} kind={notice} />}
           </AnimatePresence>
-          <Controls visible={awake && !sheetOpen} onChoose={chooseMode} />
+          <Controls
+            visible={awake && !sheetOpen}
+            onChoose={chooseMode}
+            glasses={glasses}
+            onGlasses={(glassesPreview) => set({ glassesPreview })}
+          />
           <AnimatePresence>
             {sheetOpen && (
               <FocusSheet

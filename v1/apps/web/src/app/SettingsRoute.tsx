@@ -157,8 +157,8 @@ export default function SettingsRoute() {
 
       <Section title="Display">
         <ToggleRow
-          label="Glasses preview"
-          note="Shows the overlay in a small field-of-view window."
+          label="Glasses view"
+          note="A small display in the middle of the view, driven by a tap and a D-pad instead of touch."
           checked={s.glassesPreview}
           onChange={(glassesPreview) => s.set({ glassesPreview })}
         />
@@ -175,7 +175,12 @@ export default function SettingsRoute() {
 
       <Section title="Privacy">
         <div className="text-card space-y-2 px-4 py-3">
-          <p>Everything is recognized on this device. Nothing is recorded or stored.</p>
+          <p>Everything is recognized on this device. Nothing is recorded.</p>
+          <p>
+            The only thing kept is what you choose to remember: a Moment, with a small picture of
+            that one object. Moments stay on this device and you can delete them at any time. If a
+            person is in the shot, no picture is kept.
+          </p>
           <p>The recognition model is downloaded once, checked, and then kept on this device.</p>
           <p>
             One thing can leave the device: when you tap a label to ask about it, a small crop of

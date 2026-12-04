@@ -111,3 +111,9 @@ Read `v1/README.md` first. Run `pnpm` commands from `v1/`.
   sub-path: build links with `toHref` from `src/app/paths.ts`, never a bare `/`.
 - Hard rule: nothing identifies or labels people or faces. No frame leaves the
   device except the one crop in an explicit Ask.
+- Storage rule (amended by the user): nothing from the camera is stored except a
+  Moment the user explicitly saves (`store/moments.ts`, IndexedDB, on the device,
+  deletable). Never save a person; no picture if a person is in the shot; no face
+  matching. Do not add any other persistence.
+- Glasses view (`src/hud/`) is input-by-band only: one tap and a D-pad, nothing
+  shown until a tap. `hud-state.ts` is the pure state machine; test it there.

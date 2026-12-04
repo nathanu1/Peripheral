@@ -89,6 +89,7 @@ test.describe('camera', () => {
     const controls = page.locator('[data-controls]');
     await expect(controls).toHaveCSS('opacity', '0', { timeout: 8000 });
     await page.keyboard.press('Tab'); // the PrivacyDot
+    await page.keyboard.press('Tab'); // glasses view
     await page.keyboard.press('Tab'); // the mode switch
     await expect(page.getByRole('radio', { name: 'Glance' })).toBeFocused();
     await page.waitForTimeout(5000);

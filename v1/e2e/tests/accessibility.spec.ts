@@ -36,7 +36,7 @@ test.describe('after the intro', () => {
     await expectNoSeriousViolations(page);
   });
 
-  for (const route of ['/settings', '/bench', '/about']) {
+  for (const route of ['/settings', '/bench', '/about', '/moments']) {
     test(`${route} has no serious accessibility violations`, async ({ page }) => {
       await page.goto(route);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

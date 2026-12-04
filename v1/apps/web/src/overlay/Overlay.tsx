@@ -23,6 +23,8 @@ export interface OverlayProps {
   classes: readonly string[];
   /** Clearance between a label and its object, in px. 24 on a phone; larger on glasses. */
   gap?: number;
+  /** Glasses view: the picture is not a touch surface, so presses on it do nothing. */
+  inert?: boolean;
 }
 
 const FOLLOW_MS = 90; // how quickly a drawn box eases to its tracked position
@@ -31,7 +33,7 @@ const CANCEL_PX = 12;
 const SWIPE_PX = 48;
 const SHOWN = ['revealing', 'focused', 'lowConfidence'];
 
-export function Overlay({ classes, gap = 24 }: OverlayProps) {
+export function Overlay({ classes, gap = 24, inert = false }: OverlayProps) {
   const root = useRef<HTMLDivElement>(null);
   const dimCanvas = useRef<HTMLCanvasElement>(null);
   const debugCanvas = useRef<HTMLCanvasElement>(null);
@@ -318,7 +320,7 @@ export function Overlay({ classes, gap = 24 }: OverlayProps) {
     return { x: event.clientX - box.left, y: event.clientY - box.top };
   };
   const onPointerDown = (event: PointerEvent) => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (inert || !event.isPrimary || event.button !== 0) return;
     if ((event.target as Element).closest('[data-no-glance]')) return;
     const at = local(event);
     press.current = { ...at, id: event.pointerId };

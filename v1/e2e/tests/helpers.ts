@@ -69,6 +69,14 @@ interface Handle {
   dim(): { amount: number; sweep: number };
   state(): unknown;
   bench: { framesSent: number; results: number };
+  moments(): SavedMoment[];
+}
+
+export interface SavedMoment {
+  label: string;
+  name: string;
+  place: string;
+  hasImage: boolean;
 }
 const handle = () => (window as unknown as { __peripheral: Handle }).__peripheral;
 
@@ -122,3 +130,6 @@ export async function brightnessAt(page: Page, points: { x: number; y: number }[
     { png, points },
   );
 }
+
+export const savedMoments = (page: Page) =>
+  page.evaluate(`(${handle})().moments()`) as Promise<SavedMoment[]>;
